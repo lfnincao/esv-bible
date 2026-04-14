@@ -1,0 +1,5 @@
+*.zip
+*.ipynb
+
+#Ignore cursor AI rules
+.cursor\rules\codacy.mdc
