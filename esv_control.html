@@ -339,13 +339,17 @@ function buildReference() {
   var vto_raw = parseInt(numTo.value) || 0;
   var lastChData = ESV_DATA[book] ? ESV_DATA[book][chTo - 1] : null;
   var vto = (vto_raw === 0 && lastChData) ? lastChData.length : vto_raw;
+  var ref;
   if (chFrom === chTo) {
     if (vfrom === vto) {
-      return book + ' ' + chFrom + ':' + vfrom;
+      ref = book + ' ' + chFrom + ':' + vfrom;
+    } else {
+      ref = book + ' ' + chFrom + ':' + vfrom + '-' + vto;
     }
-    return book + ' ' + chFrom + ':' + vfrom + '-' + vto;
+  } else {
+    ref = book + ' ' + chFrom + ':' + vfrom + ' - ' + chTo + ':' + vto;
   }
-  return book + ' ' + chFrom + ':' + vfrom + ' - ' + chTo + ':' + vto;
+  return ref + ' (ESV)';
 }
 
 function getOverlayColor() {
