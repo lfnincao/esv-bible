@@ -5,532 +5,252 @@
 <title>ESV Bible Control</title>
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
-html, body {
-  background: #1e1e1e;
-  color: #ccc;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  font-size: 13px;
-  padding: 8px;
-  min-height: 100vh;
-}
-label {
-  display: block;
-  font-size: 11px;
-  color: #999;
-  margin-bottom: 2px;
-  margin-top: 8px;
-}
+html, body { background: #1e1e1e; color: #ccc; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 13px; padding: 8px; min-height: 100vh; scrollbar-color: #555 #1e1e1e; }
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-track { background: #1e1e1e; }
+::-webkit-scrollbar-thumb { background: #4a4a4a; border: 3px solid #1e1e1e; border-radius: 8px; }
+::-webkit-scrollbar-thumb:hover { background: #666; }
+label { display: block; font-size: 11px; color: #999; margin-bottom: 2px; margin-top: 8px; }
 label:first-child { margin-top: 0; }
-select, input[type="number"], input[type="color"], input[type="range"] {
-  width: 100%;
-  background: #2d2d2d;
-  color: #ddd;
-  border: 1px solid #444;
-  border-radius: 3px;
-  padding: 5px 6px;
-  font-size: 13px;
-  outline: none;
-}
-input[type="color"] {
-  height: 30px;
-  padding: 2px;
-  cursor: pointer;
-}
-input[type="range"] {
-  padding: 0;
-  cursor: pointer;
-}
+select, input[type="number"], input[type="color"], input[type="range"] { width: 100%; background: #2d2d2d; color: #ddd; border: 1px solid #444; border-radius: 3px; padding: 5px 6px; font-size: 13px; outline: none; }
+input[type="color"] { height: 30px; padding: 2px; cursor: pointer; }
+input[type="range"] { padding: 0; cursor: pointer; }
 select:focus, input:focus { border-color: #0078d4; }
-.row {
-  display: flex;
-  gap: 8px;
-}
+.row { display: flex; gap: 8px; }
 .row > div { flex: 1; }
-.btn-row {
-  display: flex;
-  gap: 6px;
-  margin-top: 10px;
-}
-button {
-  flex: 1;
-  padding: 7px 0;
-  border: none;
-  border-radius: 3px;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.15s;
-}
-button:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
+.btn-row { display: flex; gap: 6px; margin-top: 10px; }
+button { flex: 1; padding: 7px 0; border: none; border-radius: 3px; font-size: 13px; font-weight: 600; cursor: pointer; transition: background 0.15s; }
+button:disabled { opacity: 0.4; cursor: default; }
 .btn-blue { background: #0078d4; color: #fff; }
 .btn-blue:hover:not(:disabled) { background: #1a8ae8; }
 .btn-gray { background: #444; color: #ddd; }
 .btn-gray:hover:not(:disabled) { background: #555; }
 .btn-green { background: #2d8f2d; color: #fff; }
 .btn-green:hover:not(:disabled) { background: #3aa63a; }
-.check-row {
-  margin-top: 8px;
-  display: flex;
-  gap: 16px;
-  align-items: center;
-}
-.check-row label {
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 12px;
-  color: #bbb;
-  cursor: pointer;
-}
-.check-row input[type="checkbox"] {
-  width: auto;
-  accent-color: #0078d4;
-}
-.range-label {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-}
-.range-label span {
-  font-size: 12px;
-  color: #bbb;
-  font-weight: 600;
-}
-#preview {
-  margin-top: 10px;
-  background: #252525;
-  border: 1px solid #333;
-  border-radius: 3px;
-  padding: 8px;
-  font-family: Georgia, serif;
-  font-size: 12px;
-  color: #aaa;
-  max-height: 360px;
-  overflow-y: auto;
-  white-space: pre-wrap;
-  line-height: 1.45;
-}
-#status {
-  margin-top: 6px;
-  font-size: 11px;
-  color: #666;
-}
+.range-label { display: flex; justify-content: space-between; align-items: baseline; }
+.range-label span { font-size: 12px; color: #bbb; font-weight: 600; }
+#preview { margin-top: 10px; background: #252525; border: 1px solid #333; border-radius: 3px; padding: 8px; font-family: Georgia, serif; font-size: 12px; color: #aaa; max-height: 360px; overflow-y: auto; white-space: pre-wrap; line-height: 1.45; }
+#status { margin-top: 6px; font-size: 11px; color: #666; }
 #status.error { color: #e55; }
 #status.ok { color: #5a5; }
-hr {
-  border: none;
-  border-top: 1px solid #333;
-  margin: 10px 0 2px;
-}
+hr { border: none; border-top: 1px solid #333; margin: 10px 0 2px; }
+#measurePage { position: fixed; left: -10000px; top: 0; width: 1689.6px; height: 972px; overflow: hidden; font-family: Georgia, 'Times New Roman', serif; color: #fff; visibility: hidden; }
+#measurePage.lower-third { height: 367.2px; }
+#measureReference { position: absolute; top: 0; left: 0; right: 0; font-weight: bold; letter-spacing: 0.02em; }
+#measureVerses { position: absolute; top: 3.25em; left: 0; right: 0; line-height: 1.6; }
+#measureVerses .vn { font-weight: bold; font-size: 0.75em; vertical-align: super; margin-right: 0.12em; opacity: 0.65; }
 </style>
 </head>
 <body>
-
 <label for="selBook">Book</label>
 <select id="selBook"></select>
-
 <div class="row">
-  <div>
-    <label for="selChFrom">Chapter from</label>
-    <select id="selChFrom"></select>
-  </div>
-  <div>
-    <label for="numFrom">Verse from</label>
-    <input type="number" id="numFrom" min="1" value="1">
-  </div>
+  <div><label for="selChFrom">Chapter from</label><select id="selChFrom"></select></div>
+  <div><label for="numFrom">Verse from</label><input type="number" id="numFrom" min="1" value="1"></div>
 </div>
-
 <div class="row">
-  <div>
-    <label for="selChTo">Chapter to</label>
-    <select id="selChTo"></select>
-  </div>
-  <div>
-    <label for="numTo">Verse to (0=end)</label>
-    <input type="number" id="numTo" min="0" value="0">
-  </div>
+  <div><label for="selChTo">Chapter to</label><select id="selChTo"></select></div>
+  <div><label for="numTo">Verse to (0=end)</label><input type="number" id="numTo" min="0" value="0"></div>
 </div>
-
 <div class="row" style="margin-top:8px">
-  <div>
-    <label for="selMode">Display</label>
-    <select id="selMode">
-      <option value="fullscreen">Fullscreen</option>
-      <option value="lower_third">Lower Third</option>
-    </select>
-  </div>
-  <div>
-    <label for="numPerPage">Verses per page</label>
-    <input type="number" id="numPerPage" min="1" value="6">
-  </div>
+  <div><label for="selMode">Display</label><select id="selMode"><option value="fullscreen">Fullscreen</option><option value="lower_third">Lower Third</option></select></div>
 </div>
-
 <hr>
-
 <div class="row">
-  <div>
-    <label for="colorOverlay">Overlay color</label>
-    <input type="color" id="colorOverlay" value="#000000">
-  </div>
-  <div>
-    <label class="range-label" for="rangeOpacity">Opacity <span id="opacityVal">55%</span></label>
-    <input type="range" id="rangeOpacity" min="0" max="100" value="55">
-  </div>
-  <div>
-    <label class="range-label" for="rangeFontSize">Font <span id="fontVal">36</span></label>
-    <input type="range" id="rangeFontSize" min="16" max="96" value="36">
-  </div>
+  <div><label for="colorOverlay">Overlay color</label><input type="color" id="colorOverlay" value="#000000"></div>
+  <div><label class="range-label" for="rangeOpacity">Opacity <span id="opacityVal">55%</span></label><input type="range" id="rangeOpacity" min="0" max="100" value="55"></div>
+  <div><label class="range-label" for="rangeFontSize">Font <span id="fontVal">36</span></label><input type="range" id="rangeFontSize" min="16" max="96" value="36"></div>
 </div>
-
-<div class="check-row">
-  <label><input type="checkbox" id="chkRef" checked> Show reference</label>
-</div>
-
-<div class="btn-row">
-  <button id="btnShow" class="btn-blue">Show</button>
-  <button id="btnPrev" class="btn-green" disabled>&lt; Prev</button>
-  <button id="btnNext" class="btn-green" disabled>Next &gt;</button>
-  <button id="btnClear" class="btn-gray">Clear</button>
-</div>
-
-<div id="preview"></div>
-<div id="status">Loading Bible data...</div>
-
+<div class="btn-row"><button id="btnShow" class="btn-blue">Show</button><button id="btnPrev" class="btn-green" disabled>&lt; Prev</button><button id="btnNext" class="btn-green" disabled>Next &gt;</button><button id="btnClear" class="btn-gray">Clear</button></div>
+<div id="preview"></div><div id="status">Loading Bible data...</div>
+<div id="measurePage"><div id="measureReference"></div><div id="measureVerses"></div></div>
 <script src="esv_data.js" charset="utf-8"></script>
 <script>
 var bookNames = (typeof ESV_DATA !== 'undefined') ? Object.keys(ESV_DATA) : [];
 var channel = new BroadcastChannel('esv-bible');
-
 var selBook = document.getElementById('selBook');
 var selChFrom = document.getElementById('selChFrom');
 var selChTo = document.getElementById('selChTo');
 var numFrom = document.getElementById('numFrom');
 var numTo = document.getElementById('numTo');
 var selMode = document.getElementById('selMode');
-var numPerPage = document.getElementById('numPerPage');
 var colorOverlay = document.getElementById('colorOverlay');
 var rangeOpacity = document.getElementById('rangeOpacity');
 var rangeFontSize = document.getElementById('rangeFontSize');
 var opacityVal = document.getElementById('opacityVal');
 var fontVal = document.getElementById('fontVal');
-var chkRef = document.getElementById('chkRef');
 var btnShow = document.getElementById('btnShow');
 var btnPrev = document.getElementById('btnPrev');
 var btnNext = document.getElementById('btnNext');
 var btnClear = document.getElementById('btnClear');
 var preview = document.getElementById('preview');
 var statusEl = document.getElementById('status');
-
+var measurePage = document.getElementById('measurePage');
+var measureReference = document.getElementById('measureReference');
+var measureVerses = document.getElementById('measureVerses');
 var allVerses = [];
+var pages = [];
 var currentPage = 0;
-var totalPages = 0;
 
-function getChapterCount(bookName) {
-  if (!ESV_DATA || !ESV_DATA[bookName]) return 0;
-  return ESV_DATA[bookName].length;
-}
-
-function getVerseCount(bookName, chIdx) {
-  if (!ESV_DATA || !ESV_DATA[bookName]) return 0;
-  var book = ESV_DATA[bookName];
-  if (chIdx < 0 || chIdx >= book.length) return 0;
-  return book[chIdx].length;
-}
-
+function getChapterCount(bookName) { return ESV_DATA && ESV_DATA[bookName] ? ESV_DATA[bookName].length : 0; }
 function populateBooks() {
   selBook.innerHTML = '';
-  for (var i = 0; i < bookNames.length; i++) {
-    var opt = document.createElement('option');
-    opt.value = bookNames[i];
-    opt.textContent = bookNames[i];
-    selBook.appendChild(opt);
-  }
+  bookNames.forEach(function(book) { var option = document.createElement('option'); option.value = book; option.textContent = book; selBook.appendChild(option); });
   populateChapters();
 }
-
 function populateChapters() {
-  var book = selBook.value;
-  var count = getChapterCount(book);
-  var prevFrom = parseInt(selChFrom.value) || 1;
-  var prevTo = parseInt(selChTo.value) || 1;
-  selChFrom.innerHTML = '';
-  selChTo.innerHTML = '';
-  for (var i = 1; i <= count; i++) {
-    var o1 = document.createElement('option');
-    o1.value = i; o1.textContent = i;
-    selChFrom.appendChild(o1);
-    var o2 = document.createElement('option');
-    o2.value = i; o2.textContent = i;
-    selChTo.appendChild(o2);
+  var count = getChapterCount(selBook.value);
+  var previousFrom = parseInt(selChFrom.value) || 1;
+  var previousTo = parseInt(selChTo.value) || previousFrom;
+  selChFrom.innerHTML = ''; selChTo.innerHTML = '';
+  for (var chapter = 1; chapter <= count; chapter++) {
+    var fromOption = document.createElement('option'); fromOption.value = chapter; fromOption.textContent = chapter; selChFrom.appendChild(fromOption);
+    var toOption = document.createElement('option'); toOption.value = chapter; toOption.textContent = chapter; selChTo.appendChild(toOption);
   }
-  if (prevFrom <= count) selChFrom.value = prevFrom;
-  if (prevTo <= count) selChTo.value = prevTo;
-  else selChTo.value = selChFrom.value;
+  selChFrom.value = Math.min(previousFrom, count) || 1;
+  selChTo.value = Math.max(parseInt(selChFrom.value), Math.min(previousTo, count) || 1);
   onRangeChange();
 }
-
+function onChapterFromChange() { selChTo.value = selChFrom.value; onRangeChange(); }
 function onRangeChange() {
-  var chFrom = parseInt(selChFrom.value);
-  var chTo = parseInt(selChTo.value);
-  if (chTo < chFrom) {
-    chTo = chFrom;
-    selChTo.value = chTo;
-  }
-  collectVerses();
-  updatePreview();
+  var from = parseInt(selChFrom.value); var to = parseInt(selChTo.value);
+  if (to < from) selChTo.value = from;
+  collectVerses(); updatePreview();
 }
-
 function collectVerses() {
   allVerses = [];
-  var book = selBook.value;
-  if (!ESV_DATA || !ESV_DATA[book]) return;
-  var chapters = ESV_DATA[book];
-  var chFrom = parseInt(selChFrom.value) - 1;
-  var chTo = parseInt(selChTo.value) - 1;
-  var vfrom = parseInt(numFrom.value) || 1;
-  var vto_raw = parseInt(numTo.value) || 0;
-  for (var c = chFrom; c <= chTo; c++) {
-    var ch = chapters[c];
-    if (!ch) continue;
-    var startV = (c === chFrom) ? vfrom : 1;
-    var endV;
-    if (c === chTo) {
-      endV = (vto_raw === 0) ? ch.length : Math.min(vto_raw, ch.length);
-    } else {
-      endV = ch.length;
-    }
-    if (startV < 1) startV = 1;
-    if (startV > ch.length) startV = ch.length;
-    if (endV < startV) endV = startV;
-    for (var v = startV; v <= endV; v++) {
-      var text = ch[v - 1] || '';
-      if (text) {
-        allVerses.push({ch: c + 1, num: v, text: text});
+  var chapters = ESV_DATA && ESV_DATA[selBook.value];
+  if (!chapters) return;
+  var firstChapter = parseInt(selChFrom.value) - 1;
+  var lastChapter = parseInt(selChTo.value) - 1;
+  var firstVerse = parseInt(numFrom.value) || 1;
+  var requestedLastVerse = parseInt(numTo.value) || 0;
+  for (var chapterIndex = firstChapter; chapterIndex <= lastChapter; chapterIndex++) {
+    var chapter = chapters[chapterIndex]; if (!chapter) continue;
+    var start = chapterIndex === firstChapter ? Math.max(1, Math.min(firstVerse, chapter.length)) : 1;
+    var end = chapterIndex === lastChapter ? (requestedLastVerse === 0 ? chapter.length : Math.min(requestedLastVerse, chapter.length)) : chapter.length;
+    end = Math.max(start, end);
+    for (var verse = start; verse <= end; verse++) if (chapter[verse - 1]) allVerses.push({ ch: chapterIndex + 1, num: verse, text: chapter[verse - 1] });
+  }
+  currentPage = 0; buildPages(); updatePagination();
+}
+function buildReference() {
+  var book = selBook.value; var fromChapter = parseInt(selChFrom.value); var toChapter = parseInt(selChTo.value);
+  var fromVerse = parseInt(numFrom.value) || 1; var requestedToVerse = parseInt(numTo.value) || 0;
+  var lastChapter = ESV_DATA[book] ? ESV_DATA[book][toChapter - 1] : null;
+  var toVerse = requestedToVerse === 0 && lastChapter ? lastChapter.length : requestedToVerse;
+  if (fromChapter === toChapter) return book + ' ' + fromChapter + ':' + fromVerse + (fromVerse === toVerse ? '' : '-' + toVerse) + ' (ESV)';
+  return book + ' ' + fromChapter + ':' + fromVerse + ' - ' + toChapter + ':' + toVerse + ' (ESV)';
+}
+function addMeasuredVerse(verse, multiChapter) {
+  var number = document.createElement('span'); number.className = 'vn'; number.textContent = multiChapter ? verse.ch + ':' + verse.num : verse.num;
+  measureVerses.appendChild(number); measureVerses.appendChild(document.createTextNode(verse.text + ' '));
+}
+function pageOverflows() {
+  var safetyBuffer = 16;
+  return measureVerses.offsetTop + measureVerses.offsetHeight + safetyBuffer > measurePage.clientHeight;
+}
+function renderMeasurement(page, multiChapter) {
+  measureVerses.innerHTML = '';
+  page.forEach(function(item) { addMeasuredVerse(item, multiChapter); });
+}
+function buildPages() {
+  pages = [];
+  if (!allVerses.length) return;
+  measurePage.classList.toggle('lower-third', selMode.value === 'lower_third');
+  var fontSize = parseInt(rangeFontSize.value) || 36;
+  measureReference.style.fontSize = Math.round(fontSize * 1.3) + 'px'; measureVerses.style.fontSize = fontSize + 'px';
+  var multiChapter = parseInt(selChFrom.value) !== parseInt(selChTo.value);
+  var page = [];
+  measureReference.textContent = buildReference(); measureVerses.innerHTML = '';
+  allVerses.forEach(function(verse) {
+    var words = verse.text.split(/\s+/);
+    var wordIndex = 0;
+    while (wordIndex < words.length) {
+      var segment = { ch: verse.ch, num: verse.num, text: '' };
+      page.push(segment);
+      while (wordIndex < words.length) {
+        var previousText = segment.text;
+        segment.text = previousText ? previousText + ' ' + words[wordIndex] : words[wordIndex];
+        renderMeasurement(page, multiChapter);
+        if (!pageOverflows()) {
+          wordIndex++;
+          continue;
+        }
+        segment.text = previousText;
+        if (previousText) {
+          pages.push(page);
+          page = [];
+          measureVerses.innerHTML = '';
+          break;
+        }
+        page.pop();
+        if (page.length) {
+          pages.push(page);
+          page = [];
+          measureVerses.innerHTML = '';
+          break;
+        }
+        page.push({ ch: verse.ch, num: verse.num, text: words[wordIndex++] });
+        pages.push(page);
+        page = [];
+        measureVerses.innerHTML = '';
+        break;
       }
     }
-  }
-  currentPage = 0;
-  var perPage = parseInt(numPerPage.value) || 6;
-  totalPages = Math.max(1, Math.ceil(allVerses.length / perPage));
-  updatePagination();
+  });
+  if (page.length) pages.push(page);
 }
-
-function getPageVerses(page) {
-  var perPage = parseInt(numPerPage.value) || 6;
-  var start = page * perPage;
-  return allVerses.slice(start, start + perPage);
-}
-
-function updatePagination() {
-  btnPrev.disabled = (currentPage <= 0);
-  btnNext.disabled = (currentPage >= totalPages - 1);
-}
-
-function buildReference() {
-  if (!chkRef.checked) return '';
-  var book = selBook.value;
-  var chFrom = parseInt(selChFrom.value);
-  var chTo = parseInt(selChTo.value);
-  var vfrom = parseInt(numFrom.value) || 1;
-  var vto_raw = parseInt(numTo.value) || 0;
-  var lastChData = ESV_DATA[book] ? ESV_DATA[book][chTo - 1] : null;
-  var vto = (vto_raw === 0 && lastChData) ? lastChData.length : vto_raw;
-  var ref;
-  if (chFrom === chTo) {
-    if (vfrom === vto) {
-      ref = book + ' ' + chFrom + ':' + vfrom;
-    } else {
-      ref = book + ' ' + chFrom + ':' + vfrom + '-' + vto;
-    }
-  } else {
-    ref = book + ' ' + chFrom + ':' + vfrom + ' - ' + chTo + ':' + vto;
-  }
-  return ref + ' (ESV)';
-}
-
-function getOverlayColor() {
-  var hex = colorOverlay.value;
-  var r = parseInt(hex.substr(1, 2), 16);
-  var g = parseInt(hex.substr(3, 2), 16);
-  var b = parseInt(hex.substr(5, 2), 16);
-  var a = parseInt(rangeOpacity.value) / 100;
-  return 'rgba(' + r + ',' + g + ',' + b + ',' + a.toFixed(2) + ')';
-}
-
+function getPageVerses(page) { return pages[page] || []; }
+function updatePagination() { btnPrev.disabled = currentPage <= 0; btnNext.disabled = currentPage >= pages.length - 1; }
 function updatePreview() {
-  var pv = getPageVerses(currentPage);
-  if (pv.length === 0) {
-    preview.textContent = '(no verses)';
-    return;
-  }
-  var lines = [];
-  var ref = buildReference();
-  if (ref) lines.push(ref);
-  var multiCh = parseInt(selChFrom.value) !== parseInt(selChTo.value);
-  for (var i = 0; i < pv.length; i++) {
-    var prefix = multiCh ? (pv[i].ch + ':' + pv[i].num) : ('' + pv[i].num);
-    lines.push(prefix + ' ' + pv[i].text);
-  }
-  if (totalPages > 1) {
-    lines.push('--- Page ' + (currentPage + 1) + ' of ' + totalPages + ' ---');
-  }
+  var selected = getPageVerses(currentPage);
+  if (!selected.length) { preview.textContent = '(no verses)'; return; }
+  var multiChapter = parseInt(selChFrom.value) !== parseInt(selChTo.value);
+  var lines = [buildReference()];
+  selected.forEach(function(verse) { lines.push((multiChapter ? verse.ch + ':' + verse.num : verse.num) + ' ' + verse.text); });
+  if (pages.length > 1) lines.push('--- Page ' + (currentPage + 1) + ' of ' + pages.length + ' ---');
   preview.textContent = lines.join('\n');
 }
-
-function emit(msg) {
-  try { channel.postMessage(msg); } catch(e) {}
-  try { localStorage.setItem('esv_overlay_cmd', JSON.stringify(msg)); } catch(e) {}
-}
-
+function getOverlayColor() { var hex = colorOverlay.value; return 'rgba(' + parseInt(hex.substr(1, 2), 16) + ',' + parseInt(hex.substr(3, 2), 16) + ',' + parseInt(hex.substr(5, 2), 16) + ',' + (parseInt(rangeOpacity.value) / 100).toFixed(2) + ')'; }
+function emit(message) { try { channel.postMessage(message); } catch (error) {} try { localStorage.setItem('esv_overlay_cmd', JSON.stringify(message)); } catch (error) {} }
 function sendShow() {
-  var pv = getPageVerses(currentPage);
-  if (pv.length === 0) return;
-  var multiCh = parseInt(selChFrom.value) !== parseInt(selChTo.value);
-  var verses = pv.map(function(v) {
-    var label = multiCh ? (v.ch + ':' + v.num) : ('' + v.num);
-    return {num: label, text: v.text};
-  });
-  var pageInfo = totalPages > 1 ? ('Page ' + (currentPage + 1) + ' / ' + totalPages) : '';
-  emit({
-    action: 'show',
-    reference: buildReference(),
-    verses: verses,
-    mode: selMode.value,
-    overlayColor: getOverlayColor(),
-    fontSize: parseInt(rangeFontSize.value),
-    pageInfo: pageInfo,
-    _ts: Date.now()
-  });
-  statusEl.textContent = 'Showing page ' + (currentPage + 1) + '/' + totalPages;
-  statusEl.className = 'ok';
+  var selected = getPageVerses(currentPage); if (!selected.length) return;
+  var multiChapter = parseInt(selChFrom.value) !== parseInt(selChTo.value);
+  emit({ action: 'show', reference: buildReference(), verses: selected.map(function(verse) { return { num: multiChapter ? verse.ch + ':' + verse.num : '' + verse.num, text: verse.text }; }), mode: selMode.value, overlayColor: getOverlayColor(), fontSize: parseInt(rangeFontSize.value), _ts: Date.now() });
+  statusEl.textContent = 'Showing page ' + (currentPage + 1) + '/' + pages.length; statusEl.className = 'ok';
 }
-
-function sendClear() {
-  emit({action: 'clear', _ts: Date.now()});
-  statusEl.textContent = 'Cleared';
-  statusEl.className = '';
-}
-
+function sendClear() { emit({ action: 'clear', _ts: Date.now() }); statusEl.textContent = 'Cleared'; statusEl.className = ''; }
 selBook.addEventListener('change', populateChapters);
-selChFrom.addEventListener('change', onRangeChange);
+selChFrom.addEventListener('change', onChapterFromChange);
 selChTo.addEventListener('change', onRangeChange);
-numFrom.addEventListener('input', onRangeChange);
-numTo.addEventListener('input', onRangeChange);
-numPerPage.addEventListener('input', function() {
-  collectVerses();
-  updatePreview();
-});
-chkRef.addEventListener('change', updatePreview);
-selMode.addEventListener('change', updatePreview);
-rangeOpacity.addEventListener('input', function() {
-  opacityVal.textContent = rangeOpacity.value + '%';
-});
-rangeFontSize.addEventListener('input', function() {
-  fontVal.textContent = rangeFontSize.value;
-});
-
-btnShow.addEventListener('click', function() {
-  collectVerses();
-  currentPage = 0;
-  updatePagination();
-  updatePreview();
-  sendShow();
-});
-btnNext.addEventListener('click', function() {
-  if (currentPage < totalPages - 1) {
-    currentPage++;
-    updatePagination();
-    updatePreview();
-    sendShow();
-  }
-});
-btnPrev.addEventListener('click', function() {
-  if (currentPage > 0) {
-    currentPage--;
-    updatePagination();
-    updatePreview();
-    sendShow();
-  }
-});
+numFrom.addEventListener('input', onRangeChange); numTo.addEventListener('input', onRangeChange);
+selMode.addEventListener('change', onRangeChange);
+rangeOpacity.addEventListener('input', function() { opacityVal.textContent = rangeOpacity.value + '%'; });
+rangeFontSize.addEventListener('input', function() { fontVal.textContent = rangeFontSize.value; onRangeChange(); });
+btnShow.addEventListener('click', function() { collectVerses(); updatePreview(); sendShow(); });
+btnNext.addEventListener('click', function() { if (currentPage < pages.length - 1) { currentPage++; updatePagination(); updatePreview(); sendShow(); } });
+btnPrev.addEventListener('click', function() { if (currentPage > 0) { currentPage--; updatePagination(); updatePreview(); sendShow(); } });
 btnClear.addEventListener('click', sendClear);
-
 var SETTINGS_KEY = 'esv_control_settings';
-
-function saveSettings() {
-  try {
-    localStorage.setItem(SETTINGS_KEY, JSON.stringify({
-      book: selBook.value,
-      chFrom: selChFrom.value,
-      chTo: selChTo.value,
-      vFrom: numFrom.value,
-      vTo: numTo.value,
-      mode: selMode.value,
-      perPage: numPerPage.value,
-      color: colorOverlay.value,
-      opacity: rangeOpacity.value,
-      fontSize: rangeFontSize.value,
-      showRef: chkRef.checked
-    }));
-  } catch(e) {}
-}
-
-function loadSettings() {
-  try {
-    var raw = localStorage.getItem(SETTINGS_KEY);
-    if (!raw) return null;
-    return JSON.parse(raw);
-  } catch(e) { return null; }
-}
-
-function applySettings(s) {
-  if (!s) return;
-  if (s.book && ESV_DATA[s.book]) selBook.value = s.book;
+function saveSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ book: selBook.value, chFrom: selChFrom.value, chTo: selChTo.value, vFrom: numFrom.value, vTo: numTo.value, mode: selMode.value, color: colorOverlay.value, opacity: rangeOpacity.value, fontSize: rangeFontSize.value })); } catch (error) {} }
+function loadSettings() { try { var raw = localStorage.getItem(SETTINGS_KEY); return raw ? JSON.parse(raw) : null; } catch (error) { return null; } }
+function applySettings(settings) {
+  if (!settings) return;
+  if (settings.book && ESV_DATA[settings.book]) selBook.value = settings.book;
   populateChapters();
-  if (s.chFrom) selChFrom.value = s.chFrom;
-  if (s.chTo) selChTo.value = s.chTo;
-  if (s.vFrom) numFrom.value = s.vFrom;
-  if (s.vTo !== undefined) numTo.value = s.vTo;
-  if (s.mode) selMode.value = s.mode;
-  if (s.perPage) numPerPage.value = s.perPage;
-  if (s.color) colorOverlay.value = s.color;
-  if (s.opacity) { rangeOpacity.value = s.opacity; opacityVal.textContent = s.opacity + '%'; }
-  if (s.fontSize) { rangeFontSize.value = s.fontSize; fontVal.textContent = s.fontSize; }
-  if (typeof s.showRef === 'boolean') chkRef.checked = s.showRef;
+  if (settings.chFrom) selChFrom.value = settings.chFrom;
+  if (settings.chTo) selChTo.value = settings.chTo;
+  if (settings.vFrom) numFrom.value = settings.vFrom;
+  if (settings.vTo !== undefined) numTo.value = settings.vTo;
+  if (settings.mode) selMode.value = settings.mode;
+  if (settings.color) colorOverlay.value = settings.color;
+  if (settings.opacity) { rangeOpacity.value = settings.opacity; opacityVal.textContent = settings.opacity + '%'; }
+  if (settings.fontSize) { rangeFontSize.value = settings.fontSize; fontVal.textContent = settings.fontSize; }
   onRangeChange();
 }
-
-function autoSave() {
-  saveSettings();
-}
-
-selBook.addEventListener('change', autoSave);
-selChFrom.addEventListener('change', autoSave);
-selChTo.addEventListener('change', autoSave);
-numFrom.addEventListener('input', autoSave);
-numTo.addEventListener('input', autoSave);
-selMode.addEventListener('change', autoSave);
-numPerPage.addEventListener('input', autoSave);
-colorOverlay.addEventListener('input', autoSave);
-rangeOpacity.addEventListener('input', autoSave);
-rangeFontSize.addEventListener('input', autoSave);
-chkRef.addEventListener('change', autoSave);
-
-if (bookNames.length > 0) {
-  populateBooks();
-  var saved = loadSettings();
-  if (saved) {
-    applySettings(saved);
-  }
-  statusEl.textContent = 'Ready (' + bookNames.length + ' books)';
-  statusEl.className = 'ok';
-} else {
-  statusEl.textContent = 'Failed to load esv_data.js';
-  statusEl.className = 'error';
-}
+[selBook, selChFrom, selChTo, numFrom, numTo, selMode, colorOverlay, rangeOpacity, rangeFontSize].forEach(function(element) { element.addEventListener(element.type === 'number' || element.type === 'range' || element.type === 'color' ? 'input' : 'change', saveSettings); });
+if (bookNames.length) { populateBooks(); var saved = loadSettings(); if (saved) applySettings(saved); statusEl.textContent = 'Ready (' + bookNames.length + ' books)'; statusEl.className = 'ok'; } else { statusEl.textContent = 'Failed to load esv_data.js'; statusEl.className = 'error'; }
 </script>
 </body>
 </html>
