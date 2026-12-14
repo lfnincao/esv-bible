@@ -66,7 +66,11 @@ with each other.
 
 ### Step 4 - Use it
 
-1. In the dock panel, select a **Book**, **Chapter**, and **Verse range**.
+1. In the dock panel, select a **Book** and **Chapter from**. Changing either
+   starts a new passage at verse 1 and resets **Chapter to** to the starting
+   chapter. **Verse to** starts at 0, meaning through the end of that chapter.
+   For a cross-chapter range, choose a later **Chapter to** explicitly, then
+   enter the last verse if you do not want the entire ending chapter.
 2. Adjust **Overlay color**, **Opacity**, and **Font size** to your liking.
 3. Press **Show** to display the verses on screen.
 4. If the passage is long, use **Next** / **Prev** to page through.
@@ -86,6 +90,18 @@ and restored when you reopen OBS.
 - **Left-aligned text** with superscript verse numbers
 - **Smooth fade-in/fade-out** transitions
 - **Settings persistence** across OBS restarts
+
+## Testing the passage selector
+
+With Node.js installed, install Playwright locally and run the browser regression test:
+
+```sh
+npm install --no-save --no-package-lock playwright-core
+npx playwright-core install chromium
+node --test tests/passage-selection.test.mjs
+```
+
+You can set `CHROMIUM_PATH` to use an existing Chromium executable instead.
 
 ## Regenerating esv_data.js
 
