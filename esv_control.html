@@ -92,55 +92,96 @@ var allVerses = [];
 var pages = [];
 var currentPage = 0;
 
-function getChapterCount(bookName) { return ESV_DATA && ESV_DATA[bookName] ? ESV_DATA[bookName].length : 0; }
+// Use one normalized range for the controls, preview, and overlay output.
+function boundedInteger(value, min, max, fallback) {
+  var number = value === '' || value === null || value === undefined ? NaN : Number(value);
+  return Number.isFinite(number) ? Math.max(min, Math.min(max, Math.trunc(number))) : fallback;
+}
+function getRange(settings) {
+  var chapters = ESV_DATA[selBook.value];
+  if (!chapters || !chapters.length) return null;
+  var values = settings || { chFrom: selChFrom.value, chTo: selChTo.value, vFrom: numFrom.value, vTo: numTo.value };
+  var chFrom = boundedInteger(values.chFrom, 1, chapters.length, 1);
+  var chTo = boundedInteger(values.chTo, chFrom, chapters.length, chFrom);
+  var fromMax = chapters[chFrom - 1].length;
+  var toMax = chapters[chTo - 1].length;
+  var vFrom = boundedInteger(values.vFrom, 1, fromMax, 1);
+  var vTo = boundedInteger(values.vTo, 0, toMax, 0);
+  if (chFrom === chTo && vTo > 0) vTo = Math.max(vFrom, vTo);
+  return { chFrom: chFrom, chTo: chTo, vFrom: vFrom, vTo: vTo,
+    fromMax: fromMax, toMax: toMax, lastVerse: vTo || toMax };
+}
+function addChapterOptions(select, first, last) {
+  select.innerHTML = '';
+  for (var chapter = first; chapter <= last; chapter++) {
+    var option = document.createElement('option');
+    option.value = chapter; option.textContent = chapter; select.appendChild(option);
+  }
+}
+function setRangeControls(range) {
+  if (!range) return;
+  selChFrom.value = range.chFrom;
+  selChTo.value = range.chTo;
+  numFrom.max = range.fromMax;
+  numTo.max = range.toMax;
+  numFrom.value = range.vFrom;
+  numTo.value = range.vTo;
+}
 function populateBooks() {
   selBook.innerHTML = '';
   bookNames.forEach(function(book) { var option = document.createElement('option'); option.value = book; option.textContent = book; selBook.appendChild(option); });
   populateChapters();
 }
-function populateChapters() {
-  var count = getChapterCount(selBook.value);
-  var previousFrom = parseInt(selChFrom.value) || 1;
-  var previousTo = parseInt(selChTo.value) || previousFrom;
-  selChFrom.innerHTML = ''; selChTo.innerHTML = '';
-  for (var chapter = 1; chapter <= count; chapter++) {
-    var fromOption = document.createElement('option'); fromOption.value = chapter; fromOption.textContent = chapter; selChFrom.appendChild(fromOption);
-    var toOption = document.createElement('option'); toOption.value = chapter; toOption.textContent = chapter; selChTo.appendChild(toOption);
-  }
-  selChFrom.value = Math.min(previousFrom, count) || 1;
-  selChTo.value = Math.max(parseInt(selChFrom.value), Math.min(previousTo, count) || 1);
+function populateChapters(settings) {
+  var chapters = ESV_DATA[selBook.value];
+  if (!chapters || !chapters.length) return;
+  var range = getRange(settings || {});
+  addChapterOptions(selChFrom, 1, chapters.length);
+  addChapterOptions(selChTo, range.chFrom, chapters.length);
+  setRangeControls(range);
   onRangeChange();
 }
-function onChapterFromChange() { selChTo.value = selChFrom.value; onRangeChange(); }
-function onRangeChange() {
-  var from = parseInt(selChFrom.value); var to = parseInt(selChTo.value);
-  if (to < from) selChTo.value = from;
-  collectVerses(); updatePreview();
+function onChapterFromChange() {
+  var range = getRange({ chFrom: selChFrom.value });
+  if (!range) return;
+  addChapterOptions(selChTo, range.chFrom, ESV_DATA[selBook.value].length);
+  setRangeControls(range);
+  onRangeChange();
 }
+function onChapterToChange() {
+  numTo.value = 0;
+  onVerseCommit();
+}
+function onVerseCommit() {
+  setRangeControls(getRange());
+  onRangeChange();
+}
+function onRangeChange() { collectVerses(); updatePreview(); }
 function collectVerses() {
   allVerses = [];
-  var chapters = ESV_DATA && ESV_DATA[selBook.value];
-  if (!chapters) return;
-  var firstChapter = parseInt(selChFrom.value) - 1;
-  var lastChapter = parseInt(selChTo.value) - 1;
-  var firstVerse = parseInt(numFrom.value) || 1;
-  var requestedLastVerse = parseInt(numTo.value) || 0;
-  for (var chapterIndex = firstChapter; chapterIndex <= lastChapter; chapterIndex++) {
-    var chapter = chapters[chapterIndex]; if (!chapter) continue;
-    var start = chapterIndex === firstChapter ? Math.max(1, Math.min(firstVerse, chapter.length)) : 1;
-    var end = chapterIndex === lastChapter ? (requestedLastVerse === 0 ? chapter.length : Math.min(requestedLastVerse, chapter.length)) : chapter.length;
-    end = Math.max(start, end);
-    for (var verse = start; verse <= end; verse++) if (chapter[verse - 1]) allVerses.push({ ch: chapterIndex + 1, num: verse, text: chapter[verse - 1] });
+  var range = getRange();
+  if (range) {
+    var chapters = ESV_DATA[selBook.value];
+    for (var chapterNumber = range.chFrom; chapterNumber <= range.chTo; chapterNumber++) {
+      var chapter = chapters[chapterNumber - 1];
+      var start = chapterNumber === range.chFrom ? range.vFrom : 1;
+      var end = chapterNumber === range.chTo ? range.lastVerse : chapter.length;
+      for (var verse = start; verse <= end; verse++) {
+        if (chapter[verse - 1]) allVerses.push({ ch: chapterNumber, num: verse, text: chapter[verse - 1] });
+      }
+    }
   }
   currentPage = 0; buildPages(); updatePagination();
 }
 function buildReference() {
-  var book = selBook.value; var fromChapter = parseInt(selChFrom.value); var toChapter = parseInt(selChTo.value);
-  var fromVerse = parseInt(numFrom.value) || 1; var requestedToVerse = parseInt(numTo.value) || 0;
-  var lastChapter = ESV_DATA[book] ? ESV_DATA[book][toChapter - 1] : null;
-  var toVerse = requestedToVerse === 0 && lastChapter ? lastChapter.length : requestedToVerse;
-  if (fromChapter === toChapter) return book + ' ' + fromChapter + ':' + fromVerse + (fromVerse === toVerse ? '' : '-' + toVerse) + ' (ESV)';
-  return book + ' ' + fromChapter + ':' + fromVerse + ' - ' + toChapter + ':' + toVerse + ' (ESV)';
+  var book = selBook.value;
+  var range = getRange();
+  if (!range) return '';
+  if (range.chFrom === range.chTo) {
+    return book + ' ' + range.chFrom + ':' + range.vFrom +
+      (range.vFrom === range.lastVerse ? '' : '-' + range.lastVerse) + ' (ESV)';
+  }
+  return book + ' ' + range.chFrom + ':' + range.vFrom + ' - ' + range.chTo + ':' + range.lastVerse + ' (ESV)';
 }
 function addMeasuredVerse(verse, multiChapter) {
   var number = document.createElement('span'); number.className = 'vn'; number.textContent = multiChapter ? verse.ch + ':' + verse.num : verse.num;
@@ -221,28 +262,32 @@ function sendShow() {
   statusEl.textContent = 'Showing page ' + (currentPage + 1) + '/' + pages.length; statusEl.className = 'ok';
 }
 function sendClear() { emit({ action: 'clear', _ts: Date.now() }); statusEl.textContent = 'Cleared'; statusEl.className = ''; }
-selBook.addEventListener('change', populateChapters);
+selBook.addEventListener('change', function() { populateChapters(); });
 selChFrom.addEventListener('change', onChapterFromChange);
-selChTo.addEventListener('change', onRangeChange);
-numFrom.addEventListener('input', onRangeChange); numTo.addEventListener('input', onRangeChange);
+selChTo.addEventListener('change', onChapterToChange);
+[numFrom, numTo].forEach(function(input) {
+  // Preview a normalized range while typing, but don't rewrite a partial number.
+  input.addEventListener('input', onRangeChange);
+  input.addEventListener('change', onVerseCommit);
+});
 selMode.addEventListener('change', onRangeChange);
 rangeOpacity.addEventListener('input', function() { opacityVal.textContent = rangeOpacity.value + '%'; });
 rangeFontSize.addEventListener('input', function() { fontVal.textContent = rangeFontSize.value; onRangeChange(); });
-btnShow.addEventListener('click', function() { collectVerses(); updatePreview(); sendShow(); });
+btnShow.addEventListener('click', function() { onVerseCommit(); saveSettings(); sendShow(); });
 btnNext.addEventListener('click', function() { if (currentPage < pages.length - 1) { currentPage++; updatePagination(); updatePreview(); sendShow(); } });
 btnPrev.addEventListener('click', function() { if (currentPage > 0) { currentPage--; updatePagination(); updatePreview(); sendShow(); } });
 btnClear.addEventListener('click', sendClear);
 var SETTINGS_KEY = 'esv_control_settings';
-function saveSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ book: selBook.value, chFrom: selChFrom.value, chTo: selChTo.value, vFrom: numFrom.value, vTo: numTo.value, mode: selMode.value, color: colorOverlay.value, opacity: rangeOpacity.value, fontSize: rangeFontSize.value })); } catch (error) {} }
+function saveSettings() {
+  var range = getRange();
+  if (!range) return;
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ book: selBook.value, chFrom: range.chFrom, chTo: range.chTo, vFrom: range.vFrom, vTo: range.vTo, mode: selMode.value, color: colorOverlay.value, opacity: rangeOpacity.value, fontSize: rangeFontSize.value })); } catch (error) {}
+}
 function loadSettings() { try { var raw = localStorage.getItem(SETTINGS_KEY); return raw ? JSON.parse(raw) : null; } catch (error) { return null; } }
 function applySettings(settings) {
-  if (!settings) return;
-  if (settings.book && ESV_DATA[settings.book]) selBook.value = settings.book;
-  populateChapters();
-  if (settings.chFrom) selChFrom.value = settings.chFrom;
-  if (settings.chTo) selChTo.value = settings.chTo;
-  if (settings.vFrom) numFrom.value = settings.vFrom;
-  if (settings.vTo !== undefined) numTo.value = settings.vTo;
+  if (!settings || typeof settings !== 'object') return;
+  if (settings.book && bookNames.indexOf(settings.book) !== -1) selBook.value = settings.book;
+  populateChapters(settings);
   if (settings.mode) selMode.value = settings.mode;
   if (settings.color) colorOverlay.value = settings.color;
   if (settings.opacity) { rangeOpacity.value = settings.opacity; opacityVal.textContent = settings.opacity + '%'; }
